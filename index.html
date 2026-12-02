@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rekonomie Race – H2 &amp; H3</title>
+<style>
+:root{--bg:#0f1e3d;--panel:#ffffff;--ink:#14213d;--muted:#5b6b88;--accent:#f4a300;--good:#1f9d55;--bad:#d64545;--track:#e9eef7;--line:#d3dbea}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+header{display:flex;align-items:center;gap:12px;padding:14px 24px;color:#fff}
+header h1{font-size:20px;margin:0;font-weight:700;letter-spacing:.2px}
+header .tag{font-size:13px;opacity:.7}
+main{max-width:1400px;margin:0 auto;padding:0 20px 40px}
+.card{background:var(--panel);border-radius:16px;padding:28px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.narrow{max-width:560px;margin:30px auto}
+h2{margin:0 0 14px;font-size:24px}
+p{line-height:1.5}
+.muted{color:var(--muted)}
+button{font:inherit;border:0;border-radius:10px;padding:12px 20px;font-weight:700;cursor:pointer;background:var(--ink);color:#fff}
+button.accent{background:var(--accent);color:#1b1b1b}
+button.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+button:disabled{opacity:.5;cursor:default}
+input,select{font:inherit;padding:12px 14px;border:2px solid var(--line);border-radius:10px;width:100%;color:var(--ink)}
+input:focus{outline:none;border-color:var(--accent)}
+label{display:block;font-weight:600;margin:14px 0 6px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.grow{flex:1}
+.hidden{display:none!important}
+.err{color:var(--bad);font-weight:600;min-height:1.4em;margin-top:8px}
+.choice{display:flex;gap:10px;flex-wrap:wrap}
+.choice label{margin:0;font-weight:600;border:2px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer}
+.choice input{width:auto;margin-right:6px}
+/* bord */
+.boardtop{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;color:#fff;margin:6px 0 16px}
+.codebox{background:#fff;color:var(--ink);border-radius:14px;padding:10px 20px;text-align:center}
+.codebox .c{font-size:54px;font-weight:800;letter-spacing:8px;line-height:1}
+.codebox .u{font-size:14px;color:var(--muted);margin-top:4px;word-break:break-all}
+.stat{font-size:18px}
+.stat b{font-size:30px;color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.chip{background:var(--track);border-radius:999px;padding:8px 14px;font-weight:600;display:flex;gap:8px;align-items:center}
+.chip button{padding:0 6px;background:none;color:var(--muted);font-size:16px}
+.lanes{display:flex;flex-direction:column;gap:6px}
+.lane{display:grid;grid-template-columns:44px 190px 1fr 70px;align-items:center;gap:10px}
+.lane .rk{font-weight:800;text-align:right;color:var(--muted)}
+.lane .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lane .sc{font-weight:800;text-align:right}
+.track{position:relative;height:var(--lh,34px);background:var(--track);border-radius:8px;border-right:6px solid transparent;
+  background-image:repeating-linear-gradient(90deg,transparent 0,transparent calc(var(--step) - 2px),var(--line) calc(var(--step) - 2px),var(--line) var(--step))}
+.track .fin{position:absolute;right:-4px;top:0;bottom:0;width:10px;background:repeating-linear-gradient(0deg,#111 0,#111 6px,#fff 6px,#fff 12px);border-radius:0 6px 6px 0}
+.runner{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:calc(var(--lh,34px) * .78);transition:left .6s cubic-bezier(.3,1.4,.6,1);left:0}
+.lane.done .track{background-color:#fff3d1}
+.lane.done .nm::after{content:" 🏁"}
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:16px;margin:10px 0 26px}
+.pod{background:var(--track);border-radius:12px 12px 0 0;width:200px;text-align:center;padding:12px}
+.pod .medal{font-size:46px}
+.pod .n{font-weight:800;font-size:20px}
+.p1{height:220px;background:#ffe7a3}.p2{height:180px}.p3{height:150px}
+table.res{border-collapse:collapse;width:100%}
+table.res th,table.res td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+/* leerling */
+.qcard{max-width:760px;margin:18px auto}
+.prog{height:16px;background:var(--track);border-radius:999px;overflow:hidden;margin:6px 0 4px}
+.prog div{height:100%;background:var(--accent);width:0;transition:width .4s}
+.qmeta{display:flex;justify-content:space-between;color:var(--muted);font-size:14px;font-weight:600}
+.qtext{font-size:19px;line-height:1.55;margin:18px 0}
+.ansrow{display:flex;gap:10px}
+.ansrow input{font-size:22px;font-weight:700}
+.fb{margin-top:16px;border-radius:12px;padding:14px 16px;font-weight:600}
+.fb.good{background:#e3f6eb;color:var(--good)}
+.fb.bad{background:#fde8e8;color:#9c2b2b}
+.fb .uit{font-weight:400;color:var(--ink);margin-top:6px}
+.tbl{border-collapse:collapse;margin:10px 0;font-size:16px}
+.tbl th,.tbl td{border:1px solid var(--line);padding:6px 10px;text-align:center}
+.tbl td:first-child{text-align:left}
+.big{font-size:64px;text-align:center;margin:10px 0}
+.shake{animation:sh .35s}
+@keyframes sh{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+</style>
+</head>
+<body>
+<header><h1>🏁 Rekonomie Race</h1><span class="tag">Procenten &amp; indexcijfers · 4vwo</span></header>
+<main>
+
+<!-- START -->
+<section id="v-home" class="card narrow">
+  <h2>Doe mee aan de race</h2>
+  <label for="j-code">Spelcode</label>
+  <input id="j-code" maxlength="4" autocomplete="off" style="text-transform:uppercase;letter-spacing:4px;font-weight:800">
+  <label for="j-name">Je naam</label>
+  <input id="j-name" maxlength="24" autocomplete="off">
+  <div class="err" id="j-err"></div>
+  <div class="row" style="margin-top:10px"><button class="accent grow" id="j-btn">Meedoen</button></div>
+  <p class="muted" style="margin-top:26px;font-size:14px">Docent? <a href="#" id="to-teacher">Start een nieuwe race</a></p>
+</section>
+
+<!-- DOCENT: INSTELLEN -->
+<section id="v-setup" class="card narrow hidden">
+  <h2>Nieuwe race</h2>
+  <label>Hoofdstukken</label>
+  <div class="choice">
+    <label><input type="checkbox" id="s-h2" checked>H2 Procenten</label>
+    <label><input type="checkbox" id="s-h3" checked>H3 Indexcijfers</label>
+  </div>
+  <label for="s-target">Finishlijn: aantal goede antwoorden</label>
+  <div class="row"><input type="range" id="s-target" min="5" max="30" value="15" class="grow"><b id="s-tv" style="width:40px;text-align:right">15</b></div>
+  <div class="err" id="s-err"></div>
+  <div class="row" style="margin-top:10px"><button class="accent grow" id="s-btn">Race aanmaken</button></div>
+  <p class="muted" style="margin-top:22px;font-size:14px" id="s-resume"></p>
+</section>
+
+<!-- DOCENT: BORD -->
+<section id="v-board" class="hidden">
+  <div class="boardtop">
+    <div class="codebox"><div class="c" id="b-code">----</div><div class="u" id="b-url"></div></div>
+    <div class="stat" id="b-stat"></div>
+    <div class="row">
+      <button class="accent" id="b-start">▶ Start race</button>
+      <button class="ghost" id="b-end" style="color:#fff;border-color:#ffffff55">■ Beëindig race</button>
+      <button class="ghost" id="b-new" style="color:#fff;border-color:#ffffff55">Nieuwe race</button>
+    </div>
+  </div>
+  <div class="card" id="b-lobby">
+    <h2>Wachten op deelnemers…</h2>
+    <p class="muted">Leerlingen gaan naar de link hierboven en vullen de spelcode en hun naam in. Klik op × om een naam te verwijderen.</p>
+    <div class="chips" id="b-chips"></div>
+  </div>
+  <div class="card hidden" id="b-race"><div class="lanes" id="b-lanes"></div></div>
+  <div class="card hidden" id="b-final">
+    <div class="podium" id="b-podium"></div>
+    <table class="res" id="b-table"></table>
+  </div>
+</section>
+
+<!-- LEERLING: WACHTEN -->
+<section id="v-wait" class="card narrow hidden" style="text-align:center">
+  <div class="big" id="w-av">🏃</div>
+  <h2>Je doet mee, <span id="w-name"></span>!</h2>
+  <p class="muted">Wacht tot je docent de race start. Pak alvast pen, papier en je rekenmachine.</p>
+</section>
+
+<!-- LEERLING: SPELEN -->
+<section id="v-play" class="hidden">
+  <div class="card qcard">
+    <div class="qmeta"><span id="p-steps">0 / 15</span><span id="p-rank"></span></div>
+    <div class="prog"><div id="p-bar"></div></div>
+    <div class="qmeta"><span id="p-tag"></span><span id="p-practice" class="hidden">oefenmodus – telt niet mee</span></div>
+    <div class="qtext" id="p-q"></div>
+    <div class="ansrow">
+      <input id="p-in" inputmode="decimal" autocomplete="off" placeholder="Je antwoord">
+      <button class="accent" id="p-ok">Check</button>
+    </div>
+    <div id="p-fb"></div>
+  </div>
+</section>
+
+<!-- LEERLING: GEFINISHT / AFGELOPEN -->
+<section id="v-done" class="card narrow hidden" style="text-align:center">
+  <div class="big" id="d-icon">🏁</div>
+  <h2 id="d-title"></h2>
+  <p id="d-text" class="muted"></p>
+  <button class="accent" id="d-more">Blijf oefenen</button>
+</section>
+</main>
+
+<script>
+// ===== Vraaggeneratoren: varianten op de zelftests van Rekonomie VWO H2 (2.19–2.29) en H3 (3.18–3.24) =====
+const R = {
+  int: (a, b) => a + Math.floor(Math.random() * (b - a + 1)),
+  pick: arr => arr[Math.floor(Math.random() * arr.length)],
+  round: (x, d) => { const f = Math.pow(10, d); return Math.round((x + Number.EPSILON * Math.sign(x)) * f) / f; },
+  nl: (x, d = 0) => Number(x).toLocaleString('nl-NL', { minimumFractionDigits: d, maximumFractionDigits: d }),
+};
+R.eur = (x, d = 2) => '€ ' + R.nl(x, d);
+R.eur0 = x => '€ ' + R.nl(x, Number.isInteger(x) ? 0 : 2);
+R.pct = x => R.nl(x, Number.isInteger(x) ? 0 : (Number.isInteger(x * 10) ? 1 : 2)) + '%';
+R.chg = x => (x >= 0 ? 'stijgt met ' : 'daalt met ') + R.pct(Math.abs(x));
+
+const SIGN_NOTE = 'Vul een daling in met een minteken (bijv. −2,5).';
+const DEC1 = 'Rond af op één decimaal.';
+
+const GEN = [
+  // ---------- HOOFDSTUK 2 ----------
+  { id: '2.19', ch: 2, f() {
+    const ouders = R.pick([80, 90, 100, 110, 120, 150]);
+    const z = R.pick([2, 3, 4]), h = R.pick([6, 7, 8]), loon = R.pick([5.5, 6, 6.5, 7, 7.5, 8, 9]);
+    const spaar = R.pick([20, 25, 30, 40, 50]);
+    const werk = z * h * loon, tot = ouders + werk;
+    const intro = `Sanne krijgt elke maand ${R.eur0(ouders)} zak- en kleedgeld van haar ouders. Ze werkt ${z} zaterdagen per maand ${h} uur in een eetcafé en verdient ${R.eur(loon)} per uur. Elke maand spaart ze ${R.eur0(spaar)}.`;
+    const v = R.int(0, 2);
+    if (v === 0) return { text: intro + '<br><b>Bereken haar totale inkomsten per maand (in €).</b>', ans: tot, tol: 0.01, unit: '€',
+      uitleg: `${R.eur0(ouders)} + ${z} × ${h} × ${R.eur(loon)} = ${R.eur(tot)}` };
+    if (v === 1) return { text: intro + `<br><b>Bereken hoeveel procent van haar inkomen ze verdient met werken.</b> ${DEC1}`, ans: R.round(werk / tot * 100, 1), tol: 0.11, unit: '%',
+      uitleg: `Werk: ${R.eur(werk)}; totaal: ${R.eur(tot)}. ${R.nl(werk, 2)} / ${R.nl(tot, 2)} × 100% = ${R.nl(werk / tot * 100, 1)}%` };
+    return { text: intro + `<br><b>Bereken hoeveel procent van haar inkomen ze spaart.</b> ${DEC1}`, ans: R.round(spaar / tot * 100, 1), tol: 0.11, unit: '%',
+      uitleg: `Totaal inkomen ${R.eur(tot)}. ${spaar} / ${R.nl(tot, 2)} × 100% = ${R.nl(spaar / tot * 100, 1)}%` };
+  }},
+  { id: '2.20', ch: 2, f() {
+    const M = R.int(6, 24) / 5; const p = R.int(12, 45);
+    const post = R.pick([['de inkoopwaarde', 'De inkoopwaarde'], ['de loonkosten', 'De loonkosten'], ['de huur', 'De huur']]);
+    const ans = M * 1e6 * p / 100;
+    return { text: `Een bedrijf behaalt in een jaar een omzet van € ${R.nl(M, M % 1 ? 1 : 0)} miljoen. ${post[1]} bedraagt ${p}% van de omzet.<br><b>Bereken ${post[0]} in euro.</b>`,
+      ans, tol: 1, unit: '€', uitleg: `${p}% × € ${R.nl(M * 1e6)} = ${R.eur(ans, 0)}` };
+  }},
+  { id: '2.21', ch: 2, f() {
+    const k = R.pick([10, 15, 20, 25, 30, 40, 50]); const orig = R.int(6, 30) * 5;
+    const bet = orig * (1 - k / 100); const item = R.pick(['spijkerbroek', 'jas', 'paar sneakers', 'trui', 'koptelefoon']);
+    return { text: `Het is uitverkoop en een winkel geeft ${k}% korting op alle artikelen. Voor een ${item} betaal je aan de kassa ${R.eur(bet)}.<br><b>Bereken de korting in euro.</b>`,
+      ans: R.round(orig - bet, 2), tol: 0.01, unit: '€', uitleg: `${R.eur(bet)} = ${100 - k}%, dus 100% = ${R.eur(orig)}. Korting = ${R.eur(orig)} − ${R.eur(bet)} = ${R.eur(orig - bet)}` };
+  }},
+  { id: '2.22', ch: 2, f() {
+    const g = R.pick([2, 3, 4, 5, 6, 8, 10, 12, 15]); const vorig = R.int(100, 450) * 100; const nu = vorig * (1 + g / 100);
+    return { text: `Het aantal inwoners van een gemeente is ten opzichte van vorig jaar met ${g}% gestegen. Er wonen nu ${R.nl(nu)} mensen.<br><b>Bereken hoeveel mensen er vorig jaar woonden.</b>`,
+      ans: vorig, tol: 0.5, unit: '', uitleg: `${R.nl(nu)} = ${100 + g}%, dus 100% = ${R.nl(nu)} / ${R.nl(1 + g / 100, 2)} = ${R.nl(vorig)}` };
+  }},
+  { id: '2.23a', ch: 2, f() {
+    const p1 = R.int(6, 30) * 50; let p2 = R.int(4, 34) * 50; if (p2 === p1) p2 += 100;
+    const prod = R.pick(['een kilo truffel', 'een tweedehands scooter', 'een concertkaartje', 'een fiets']);
+    const up = p2 > p1; const ans = R.round(Math.abs(p2 - p1) / p1 * 100, 1);
+    return { text: `Vorig jaar kostte ${prod} ${R.eur0(p1)}. Dit jaar is dat ${R.eur0(p2)}.<br><b>Bereken met hoeveel procent de prijs is ${up ? 'gestegen' : 'gedaald'}.</b> ${DEC1}`,
+      ans, tol: 0.11, unit: '%', uitleg: `(${R.nl(p2)} − ${R.nl(p1)}) / ${R.nl(p1)} × 100% = ${up ? '' : '−'}${R.nl(ans, 1)}%` };
+  }},
+  { id: '2.23b', ch: 2, f() {
+    const w1 = R.pick([500, 600, 750, 800]), w2 = R.pick([650, 850, 900, 1000, 1200]);
+    const p1 = R.int(60, 160) * 1000, p2 = R.int(20, 120) * 1000;
+    const g1 = p1 / w1, g2 = p2 / w2; const ans = R.round((g2 - g1) / g1 * 100, 1);
+    return { text: `Vorig jaar werd op een veiling een truffel van ${w1} gram verkocht voor ${R.eur0(p1)}. Dit jaar ging een truffel van ${w2} gram weg voor ${R.eur0(p2)}.<br><b>Bereken de procentuele verandering van de prijs per gram.</b> ${DEC1} ${SIGN_NOTE}`,
+      ans, tol: 0.11, unit: '%', uitleg: `Per gram: ${R.eur(g1)} → ${R.eur(g2)}. (${R.nl(g2, 2)} − ${R.nl(g1, 2)}) / ${R.nl(g1, 2)} × 100% = ${R.nl(ans, 1)}%` };
+  }},
+  { id: '2.18', ch: 2, f() {
+    const a = R.int(80, 400) / 10; let b = R.round(a + R.pick([-1, 1]) * R.int(3, 40) / 10, 1); if (b <= 0) b = a + 2;
+    const wat = R.pick(['het marktaandeel van een bedrijf', 'de werkloosheid', 'de bezettingsgraad', 'het btw-tarief op een product']);
+    const up = b > a; const pp = R.pick([true, false]);
+    if (pp) return { text: `${wat[0].toUpperCase() + wat.slice(1)} verandert van ${R.nl(a, 1)}% naar ${R.nl(b, 1)}%.<br><b>Met hoeveel procentpunt is dit ${up ? 'gestegen' : 'gedaald'}?</b>`,
+      ans: R.round(Math.abs(b - a), 1), tol: 0.01, unit: 'procentpunt', uitleg: `${R.nl(b, 1)} − ${R.nl(a, 1)} = ${R.nl(b - a, 1)} procentpunt` };
+    const ans = R.round(Math.abs(b - a) / a * 100, 1);
+    return { text: `${wat[0].toUpperCase() + wat.slice(1)} verandert van ${R.nl(a, 1)}% naar ${R.nl(b, 1)}%.<br><b>Met hoeveel <u>procent</u> is dit ${up ? 'gestegen' : 'gedaald'}?</b> ${DEC1}`,
+      ans, tol: 0.11, unit: '%', uitleg: `(${R.nl(b, 1)} − ${R.nl(a, 1)}) / ${R.nl(a, 1)} × 100% = ${up ? '' : '−'}${R.nl(ans, 1)}%` };
+  }},
+  { id: '2.btw', ch: 2, f() {
+    const t = R.pick([9, 21]); const excl = R.int(20, 400) * 5; const incl = R.round(excl * (1 + t / 100), 2);
+    const v = R.int(0, 2);
+    if (v === 0) return { text: `Een product kost ${R.eur(excl)} exclusief ${t}% btw.<br><b>Bereken de prijs inclusief btw.</b>`, ans: incl, tol: 0.01, unit: '€', uitleg: `${R.nl(1 + t / 100, 2)} × ${R.eur(excl)} = ${R.eur(incl)}` };
+    if (v === 1) return { text: `Een product kost ${R.eur(incl)} inclusief ${t}% btw.<br><b>Bereken de prijs exclusief btw.</b>`, ans: excl, tol: 0.01, unit: '€', uitleg: `${R.eur(incl)} = ${100 + t}%, dus 100% = ${R.eur(incl)} / ${R.nl(1 + t / 100, 2)} = ${R.eur(excl)}` };
+    return { text: `Een winkelier verkoopt in een week voor ${R.eur(incl)} inclusief ${t}% btw.<br><b>Bereken het btw-bedrag.</b>`, ans: R.round(incl - excl, 2), tol: 0.01, unit: '€', uitleg: `Excl. btw: ${R.eur(incl)} / ${R.nl(1 + t / 100, 2)} = ${R.eur(excl)}; btw = ${R.eur(incl - excl)}` };
+  }},
+  { id: '2.7', ch: 2, f() {
+    const p = R.pick([10, 20, 25, 30, 40, 50]); const L = R.int(15, 45) * 10000; const rest = L * (1 - p / 100);
+    return { text: `Na een aantal jaren hebben de ouders van Noor ${p}% van hun hypotheeklening afgelost. Er is nog een restschuld van ${R.eur0(rest)}.<br><b>Bereken het bedrag van de oorspronkelijke lening.</b>`,
+      ans: L, tol: 1, unit: '€', uitleg: `${R.eur0(rest)} = ${100 - p}%, dus 100% = ${R.eur0(rest)} / ${R.nl(1 - p / 100, 2)} = ${R.eur0(L)}` };
+  }},
+  { id: '2.groei', ch: 2, f() {
+    const B = R.int(4, 40) * 250; const r = R.pick([0.5, 1, 1.5, 2, 2.5, 3, 4]); const n = R.int(2, 6);
+    const eind = R.round(B * Math.pow(1 + r / 100, n), 2);
+    return { text: `Lars zet ${R.eur0(B)} op een spaarrekening tegen ${R.nl(r, r % 1 ? 1 : 0)}% rente per jaar. De rente wordt elk jaar bijgeschreven.<br><b>Bereken hoeveel er na ${n} jaar op de rekening staat.</b>`,
+      ans: eind, tol: 0.02, unit: '€', uitleg: `Groeifactor ${R.nl(1 + r / 100, 3)}: ${R.eur0(B)} × ${R.nl(1 + r / 100, 3)}^${n} = ${R.eur(eind)}` };
+  }},
+
+  // ---------- HOOFDSTUK 3 ----------
+  { id: '3.18', ch: 3, f() {
+    const base = R.int(2010, 2016); const years = [0, 2, 4, 6, 8].map(d => base + d);
+    const idx = [100, ...[1, 2, 3, 4].map(() => R.int(80, 200))];
+    for (let k = 1; k < 5; k++) while (idx.slice(0, k).includes(idx[k])) idx[k] += 3;
+    let i = R.int(0, 3), j = R.int(i + 1, 4);
+    const table = `<table class="tbl"><tr><th>jaar</th>${years.map(y => `<th>${y}</th>`).join('')}</tr><tr><td>index invoer (${base} = 100)</td>${idx.map(x => `<td>${x}</td>`).join('')}</tr></table>`;
+    const v = R.int(0, 3);
+    if (v < 3) {
+      const ans = R.round((idx[j] - idx[i]) / idx[i] * 100, 1);
+      return { text: `De indexcijfers hebben betrekking op de waarde van de invoer van een land.${table}<b>Bereken de procentuele verandering van de invoer in ${years[j]} ten opzichte van ${years[i]}.</b> ${DEC1} ${SIGN_NOTE}`,
+        ans, tol: 0.11, unit: '%', uitleg: `(${idx[j]} − ${idx[i]}) / ${idx[i]} × 100% = ${R.nl(ans, 1)}%` };
+    }
+    const hi = idx[i] > idx[j] ? i : j, lo = hi === i ? j : i;
+    const ans = R.round((idx[hi] - idx[lo]) / idx[hi] * 100, 1);
+    return { text: `De indexcijfers hebben betrekking op de waarde van de invoer van een land.${table}<b>Bereken hoeveel procent de invoer in ${years[lo]} lager was dan in ${years[hi]}.</b> ${DEC1}`,
+      ans, tol: 0.11, unit: '%', uitleg: `(${idx[hi]} − ${idx[lo]}) / ${idx[hi]} × 100% = ${R.nl(ans, 1)}%` };
+  }},
+  { id: '3.19', ch: 3, f() {
+    const a = R.pick([-8, -5, -4, -3, -2, 2, 3, 4, 5, 6, 8, 10, 12, 15]); let b = R.pick([-10, -6, -4, -3, -2, 2, 3, 4, 5, 6, 8, 10]);
+    const ans = R.round(((1 + a / 100) * (1 + b / 100) - 1) * 100, 1);
+    return { text: `De afzet van een marktkoopman ${R.chg(a)} en de prijs van zijn product ${R.chg(b)}.<br><b>Bereken met hoeveel procent zijn omzet verandert.</b> ${DEC1} ${SIGN_NOTE}`,
+      ans, tol: 0.11, unit: '%', uitleg: `Omzet = prijs × afzet: ${R.nl(1 + b / 100, 2)} × ${R.nl(1 + a / 100, 2)} = ${R.nl((1 + a / 100) * (1 + b / 100), 4)} → ${R.nl(ans, 1)}%` };
+  }},
+  { id: '3.20', ch: 3, f() {
+    const ch = () => R.pick([-6, -4, -3, -2, -1, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 7, 8, 10, 12]);
+    const unk = R.int(0, 2); // 0 = productie, 1 = werkgelegenheid, 2 = arbeidsproductiviteit
+    const names = ['de productie', 'de werkgelegenheid', 'de arbeidsproductiviteit'];
+    const x = ch(), y = ch(); let ans, given, calc;
+    if (unk === 0) { ans = ((1 + x / 100) * (1 + y / 100) - 1) * 100; given = `de werkgelegenheid ${R.chg(x)} en de arbeidsproductiviteit ${R.chg(y)}`;
+      calc = `${R.nl(1 + x / 100, 3)} × ${R.nl(1 + y / 100, 3)} = ${R.nl((1 + x / 100) * (1 + y / 100), 4)}`; }
+    else if (unk === 1) { ans = ((1 + x / 100) / (1 + y / 100) - 1) * 100; given = `de productie ${R.chg(x)} en de arbeidsproductiviteit ${R.chg(y)}`;
+      calc = `${R.nl(1 + x / 100, 3)} / ${R.nl(1 + y / 100, 3)} = ${R.nl((1 + x / 100) / (1 + y / 100), 4)}`; }
+    else { ans = ((1 + x / 100) / (1 + y / 100) - 1) * 100; given = `de productie ${R.chg(x)} en de werkgelegenheid ${R.chg(y)}`;
+      calc = `${R.nl(1 + x / 100, 3)} / ${R.nl(1 + y / 100, 3)} = ${R.nl((1 + x / 100) / (1 + y / 100), 4)}`; }
+    ans = R.round(ans, 1);
+    return { text: `Productie = werkgelegenheid × arbeidsproductiviteit.<br>In een jaar ${given}.<br><b>Bereken met hoeveel procent ${names[unk]} verandert.</b> ${DEC1} ${SIGN_NOTE}`,
+      ans, tol: 0.11, unit: '%', uitleg: `${calc} → ${R.nl(ans, 1)}%` };
+  }},
+  { id: '3.24', ch: 3, f() {
+    const years = [2000, 2005, 2010, 2015, 2020]; const idx = [100, R.int(105, 130), R.int(125, 150), R.int(140, 165), R.int(150, 190)];
+    let i = R.int(1, 4), j = R.int(0, 4); if (j === i) j = 0;
+    const M = R.int(1500, 6000) / 100; const ans = R.round(M * idx[j] / idx[i], 2);
+    const table = `<table class="tbl"><tr><th>jaar</th>${years.map(y => `<th>${y}</th>`).join('')}</tr><tr><td>index omzet (2000 = 100)</td>${idx.map(x => `<td>${x}</td>`).join('')}</tr></table>`;
+    return { text: `Hieronder staan de indexcijfers van de omzet van een product.${table}In ${years[i]} was de omzet € ${R.nl(M, 2)} miljoen.<br><b>Bereken de omzet in ${years[j]} in miljoenen euro.</b> Rond af op twee decimalen.`,
+      ans, tol: 0.015, unit: 'mln €', uitleg: `€ ${R.nl(M, 2)} mln × ${idx[j]} / ${idx[i]} = € ${R.nl(ans, 2)} mln` };
+  }},
+  { id: '3.16', ch: 3, f() {
+    const n = R.pick([-8, -4, -2, 1, 2, 3, 4, 5, 6, 8, 10]); const p = R.pick([-6, -3, -1, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8]);
+    const ric = (100 + n) / (100 + p) * 100; const ans = R.round(ric - 100, 1);
+    return { text: `Het nominale inkomen van een gezin ${R.chg(n)}. Het prijspeil ${R.chg(p)}.<br><b>Bereken met hoeveel procent de koopkracht verandert.</b> ${DEC1} ${SIGN_NOTE}`,
+      ans, tol: 0.11, unit: '%', uitleg: `RIC = ${R.nl(100 + n, 1)} / ${R.nl(100 + p, 1)} × 100 = ${R.nl(ric, 2)} → ${R.nl(ans, 1)}%` };
+  }},
+  { id: '3.15', ch: 3, f() {
+    const uren = R.pick([6, 7, 8]); const loon = R.pick([4.5, 5, 5.5, 6, 6.5, 7]); const verh = R.pick([0.25, 0.5, 0.75, 1]); const pr = R.pick([1, 1.5, 2, 2.5, 3, 4, 5]);
+    const nl = (loon + verh) / loon * 100; const ans = R.round((nl / (100 + pr) * 100) - 100, 1);
+    return { text: `Kim werkt elke zaterdag ${uren} uur in een supermarkt voor ${R.eur(loon)} per uur. Ze krijgt een loonsverhoging van ${R.eur(verh)} per uur. De prijzen stijgen dat jaar met ${R.nl(pr, pr % 1 ? 1 : 0)}%.<br><b>Bereken de procentuele verandering van haar koopkracht.</b> ${DEC1} ${SIGN_NOTE}`,
+      ans, tol: 0.11, unit: '%', uitleg: `Loonindex ${R.nl(loon + verh, 2)} / ${R.nl(loon, 2)} × 100 = ${R.nl(nl, 2)}; RIC = ${R.nl(nl, 2)} / ${R.nl(100 + pr, 1)} × 100 = ${R.nl(nl / (100 + pr) * 100, 2)} → ${R.nl(ans, 1)}%` };
+  }},
+  { id: '3.17', ch: 3, f() {
+    const r = R.pick([0.2, 0.5, 1, 1.5, 2, 2.5, 3, 4]); const i = R.pick([0.5, 1, 1.2, 2, 2.5, 3, 4, 5]);
+    const B = R.int(5, 40) * 500; const ans = R.round(((1 + r / 100) / (1 + i / 100) - 1) * 100, 1);
+    return { text: `Iemand zet aan het begin van het jaar ${R.eur0(B)} op een spaarrekening met ${R.nl(r, r % 1 ? 1 : 0)}% rente per jaar. De gemiddelde prijsstijging is dat jaar ${R.nl(i, i % 1 ? 1 : 0)}%.<br><b>Bereken de procentuele verandering van de reële waarde van het spaargeld.</b> ${DEC1} ${SIGN_NOTE}`,
+      ans, tol: 0.11, unit: '%', uitleg: `${R.nl(100 + r, 1)} / ${R.nl(100 + i, 1)} × 100 = ${R.nl((100 + r) / (100 + i) * 100, 2)} → ${R.nl(ans, 1)}%` };
+  }},
+  { id: '3.1', ch: 3, f() {
+    const by = R.int(2015, 2020), y = by + R.int(2, 6); const v0 = R.int(200, 900) * 10; const v1 = R.int(150, 1300) * 10;
+    const wat = R.pick(['De omzet van een bakkerij', 'Het aantal bezoekers van een museum', 'De afzet van een fietsenfabrikant']);
+    const ans = R.round(v1 / v0 * 100, 1);
+    return { text: `${wat} was in ${by} ${R.nl(v0)} en in ${y} ${R.nl(v1)}.<br><b>Bereken het indexcijfer van ${y} met ${by} = 100.</b> ${DEC1}`,
+      ans, tol: 0.11, unit: '', uitleg: `${R.nl(v1)} / ${R.nl(v0)} × 100 = ${R.nl(ans, 1)}` };
+  }},
+];
+
+function parseAnswer(s) {
+  if (s == null) return NaN;
+  s = String(s).trim().replace(/[€%\s]/g, '').replace(/^[−–]/, '-').replace(/procentpunt(en)?|mln|miljoen/gi, '');
+  if (s === '' ) return NaN;
+  if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+  else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+  if (!/^-?\d*\.?\d+$/.test(s)) return NaN;
+  return parseFloat(s);
+}
+
+function makeQuestion(chapters, lastId) {
+  const pool = GEN.filter(g => chapters.includes(g.ch) && g.id !== lastId);
+  const g = R.pick(pool); const q = g.f(); q.id = g.id; q.ch = g.ch; return q;
+}
+function checkAnswer(q, input) { const x = parseAnswer(input); return !isNaN(x) && Math.abs(x - q.ans) <= q.tol + 1e-9; }
+
+if (typeof module !== 'undefined') module.exports = { GEN, makeQuestion, checkAnswer, parseAnswer, R };
+
+</script>
+<script>
+const SB = 'https://sislandwzwhxldcjqnxq.supabase.co';
+const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNpc2xhbmR3endoeGxkY2pxbnhxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM0MTA0ODMsImV4cCI6MjEwODk4NjQ4M30.EuGCwkBd_JkedOekyim-9VVQCv81q_aV01HaTVNirhM';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
+const AV = ['🏃', '🚴', '🏎️', '🐎', '🚀', '🛹', '🐢', '🦊', '🐇', '🦖', '🛵', '🐆', '🦄', '🐌', '🚂', '🛸', '🐬', '🦅', '🐝', '🏇'];
+const avatar = name => { let h = 2166136261; for (const c of name) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } h ^= h >>> 13; h = Math.imul(h, 2654435761) >>> 0; return AV[(h >>> 7) % AV.length]; };
+
+async function api(path, opts = {}) {
+  const res = await fetch(SB + '/rest/v1/' + path, { ...opts, headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json', Prefer: 'return=representation', ...(opts.headers || {}) } });
+  const txt = await res.text(); let data = null; try { data = txt ? JSON.parse(txt) : null; } catch (e) {}
+  if (!res.ok) { const err = new Error((data && data.message) || res.statusText); err.status = res.status; err.code = data && data.code; throw err; }
+  return data;
+}
+const getGame = code => api('rr_games?code=eq.' + encodeURIComponent(code)).then(r => r[0] || null);
+const getPlayers = code => api('rr_players?game_code=eq.' + encodeURIComponent(code) + '&select=*');
+function ranked(players) {
+  return [...players].sort((a, b) => {
+    if (a.finished_at && b.finished_at) return new Date(a.finished_at) - new Date(b.finished_at);
+    if (a.finished_at) return -1; if (b.finished_at) return 1;
+    return b.steps - a.steps || a.wrong - b.wrong || a.name.localeCompare(b.name);
+  });
+}
+function show(id) { for (const s of document.querySelectorAll('main > section')) s.classList.toggle('hidden', s.id !== id); }
+let timer = null; function loop(fn, ms) { clearInterval(timer); fn(); timer = setInterval(fn, ms); }
+
+/* ================= DOCENT ================= */
+let T = { code: null, game: null };
+function openSetup() {
+  history.replaceState(null, '', location.pathname + '?docent');
+  show('v-setup'); const last = store.get('rr_teacher');
+  $('s-resume').innerHTML = last ? `Vorige race (${esc(last)}) <a href="#" id="s-res">terug naar het bord</a>` : '';
+  if (last) $('s-res').onclick = e => { e.preventDefault(); openBoard(last); };
+}
+$('to-teacher').onclick = e => { e.preventDefault(); openSetup(); };
+$('s-target').oninput = () => $('s-tv').textContent = $('s-target').value;
+$('s-btn').onclick = async () => {
+  const ch = [$('s-h2').checked && 2, $('s-h3').checked && 3].filter(Boolean);
+  if (!ch.length) { $('s-err').textContent = 'Kies minstens één hoofdstuk.'; return; }
+  $('s-btn').disabled = true; $('s-err').textContent = '';
+  const L = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+  for (let t = 0; t < 6; t++) {
+    const code = Array.from({ length: 4 }, () => L[Math.floor(Math.random() * L.length)]).join('');
+    try { await api('rr_games', { method: 'POST', body: JSON.stringify({ code, target: +$('s-target').value, chapters: ch.join(',') }) });
+      store.set('rr_teacher', code); $('s-btn').disabled = false; openBoard(code); return; }
+    catch (e) { if (e.status !== 409) { $('s-err').textContent = 'Aanmaken mislukt: ' + e.message; break; } }
+  }
+  $('s-btn').disabled = false;
+};
+function openBoard(code) {
+  T.code = code; history.replaceState(null, '', location.pathname + '?docent=' + code);
+  show('v-board'); $('b-code').textContent = code;
+  const url = location.origin + location.pathname + '?code=' + code;
+  $('b-url').textContent = url.replace(/^https?:\/\//, '');
+  loop(refreshBoard, 1500);
+}
+async function refreshBoard() {
+  let g, ps; try { [g, ps] = await Promise.all([getGame(T.code), getPlayers(T.code)]); } catch (e) { return; }
+  if (!g) { $('b-stat').textContent = 'Race niet gevonden.'; return; }
+  T.game = g; const st = g.status;
+  $('b-start').classList.toggle('hidden', st !== 'lobby'); $('b-end').classList.toggle('hidden', st !== 'running');
+  $('b-new').classList.toggle('hidden', st === 'running');
+  $('b-lobby').classList.toggle('hidden', st !== 'lobby'); $('b-race').classList.toggle('hidden', st !== 'running'); $('b-final').classList.toggle('hidden', st !== 'finished');
+  const fin = ps.filter(p => p.finished_at).length;
+  const chs = g.chapters.split(',').map(c => 'H' + c).join(' + ');
+  let el = ''; if (g.started_at) { const end = g.ended_at ? new Date(g.ended_at) : new Date(); const s = Math.max(0, Math.floor((end - new Date(g.started_at)) / 1000)); el = ` · ⏱ ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
+  $('b-stat').innerHTML = `<b>${ps.length}</b> deelnemers · finish bij <b>${g.target}</b> · ${chs}${st !== 'lobby' ? ` · <b>${fin}</b> binnen` : ''}${el}`;
+  if (st === 'lobby') {
+    $('b-chips').innerHTML = ps.sort((a, b) => a.name.localeCompare(b.name)).map(p => `<span class="chip">${avatar(p.name)} ${esc(p.name)}<button title="Verwijderen" data-del="${p.id}">×</button></span>`).join('') || '<span class="muted">Nog niemand…</span>';
+  } else if (st === 'running') renderLanes(ranked(ps), g.target);
+  else renderFinal(ranked(ps), g.target);
+}
+function renderLanes(ps, target) {
+  const box = $('b-lanes'); const lh = ps.length > 24 ? 22 : ps.length > 16 ? 28 : 36;
+  const seen = new Set();
+  ps.forEach((p, i) => {
+    seen.add(p.id); let ln = box.querySelector(`[data-id="${p.id}"]`);
+    if (!ln) { ln = document.createElement('div'); ln.className = 'lane'; ln.dataset.id = p.id;
+      ln.innerHTML = `<div class="rk"></div><div class="nm"></div><div class="track"><div class="fin"></div><div class="runner"></div></div><div class="sc"></div>`;
+      ln.querySelector('.nm').textContent = p.name; ln.querySelector('.runner').textContent = avatar(p.name); }
+    box.appendChild(ln); // volgorde
+    ln.classList.toggle('done', !!p.finished_at);
+    ln.querySelector('.rk').textContent = (i + 1) + '.';
+    const tr = ln.querySelector('.track'); tr.style.setProperty('--lh', lh + 'px'); tr.style.setProperty('--step', (100 / target) + '%');
+    const pct = Math.min(1, p.steps / target); ln.querySelector('.runner').style.left = `calc(${pct * 100}% - ${pct * 14}px + ${(1 - pct) * 14}px)`;
+    ln.querySelector('.sc').textContent = `${p.steps}/${target}`;
+  });
+  for (const ln of [...box.children]) if (!seen.has(ln.dataset.id)) ln.remove();
+}
+function renderFinal(ps, target) {
+  const top = ps.slice(0, 3); const order = [1, 0, 2].filter(i => top[i]); const medal = ['🥇', '🥈', '🥉'];
+  $('b-podium').innerHTML = order.map(i => `<div class="pod p${i + 1}"><div class="medal">${medal[i]}</div><div class="n">${esc(top[i].name)}</div><div class="muted">${top[i].steps}/${target}${top[i].finished_at ? ' 🏁' : ''}</div></div>`).join('');
+  $('b-table').innerHTML = '<tr><th>#</th><th>Naam</th><th>Goed</th><th>Fout</th><th>% goed</th><th></th></tr>' + ps.map((p, i) => {
+    const tot = p.correct + p.wrong; return `<tr><td>${i + 1}</td><td>${avatar(p.name)} ${esc(p.name)}</td><td>${p.correct}</td><td>${p.wrong}</td><td>${tot ? Math.round(p.correct / tot * 100) + '%' : '–'}</td><td>${p.finished_at ? '🏁' : ''}</td></tr>`; }).join('');
+}
+$('b-chips').onclick = async e => { const id = e.target.dataset && e.target.dataset.del; if (!id) return; await api('rr_players?id=eq.' + id, { method: 'DELETE' }).catch(() => {}); refreshBoard(); };
+$('b-start').onclick = async () => { await api('rr_games?code=eq.' + T.code, { method: 'PATCH', body: JSON.stringify({ status: 'running', started_at: new Date().toISOString() }) }); $('b-lanes').innerHTML = ''; refreshBoard(); };
+$('b-end').onclick = async () => { if (!confirm('Race beëindigen en de uitslag tonen?')) return; await api('rr_games?code=eq.' + T.code, { method: 'PATCH', body: JSON.stringify({ status: 'finished', ended_at: new Date().toISOString() }) }); refreshBoard(); };
+$('b-new').onclick = () => { clearInterval(timer); openSetup(); };
+
+/* ================= LEERLING ================= */
+let S = null, G = null, Q = null, practice = false, busy = false, lastId = null, myRank = '';
+$('j-code').oninput = () => $('j-code').value = $('j-code').value.toUpperCase();
+$('j-name').onkeydown = e => { if (e.key === 'Enter') $('j-btn').click(); };
+$('j-btn').onclick = async () => {
+  const code = $('j-code').value.trim().toUpperCase(), name = $('j-name').value.trim().replace(/\s+/g, ' ');
+  $('j-err').textContent = '';
+  if (code.length !== 4) { $('j-err').textContent = 'Vul de spelcode van 4 letters in.'; return; }
+  if (!name) { $('j-err').textContent = 'Vul je naam in.'; return; }
+  $('j-btn').disabled = true;
+  try {
+    const g = await getGame(code);
+    if (!g) throw new Error('Deze spelcode bestaat niet.');
+    if (g.status === 'finished') throw new Error('Deze race is al afgelopen.');
+    const r = await api('rr_players', { method: 'POST', body: JSON.stringify({ game_code: code, name }) });
+    S = { code, id: r[0].id, name }; store.set('rr_student', S); enterGame();
+  } catch (e) { $('j-err').textContent = e.status === 409 ? 'Deze naam is al in gebruik. Kies een andere.' : e.message; }
+  $('j-btn').disabled = false;
+};
+function enterGame() { $('w-name').textContent = S.name; $('w-av').textContent = avatar(S.name); loop(pollStudent, 2500); }
+async function pollStudent() {
+  let g, ps; try { [g, ps] = await Promise.all([getGame(S.code), getPlayers(S.code)]); } catch (e) { return; }
+  const me = ps.find(p => p.id === S.id);
+  if (!g || !me) { store.del('rr_student'); clearInterval(timer); show('v-home'); $('j-code').value = S.code; $('j-err').textContent = 'Je bent uit de race verwijderd. Meld je opnieuw aan.'; return; }
+  G = g; const r = ranked(ps); const pos = r.findIndex(p => p.id === S.id) + 1; myRank = `Plaats ${pos} van ${ps.length}`;
+  if (g.status === 'lobby') { show('v-wait'); return; }
+  if (g.status === 'finished') { if (!practice || $('v-play').classList.contains('hidden')) showDone(me, pos, true); else updateHud(me); return; }
+  if (me.finished_at && !practice) { if ($('v-done').classList.contains('hidden')) showDone(me, pos, false); else showDone(me, pos, false); return; }
+  if ($('v-play').classList.contains('hidden')) { show('v-play'); if (!Q) nextQ(); }
+  updateHud(me);
+}
+function updateHud(me) {
+  const t = G.target; $('p-steps').textContent = practice ? 'Oefenen' : `${me.steps} / ${t} stappen`;
+  $('p-bar').style.width = (practice ? 100 : Math.min(100, me.steps / t * 100)) + '%'; $('p-rank').textContent = practice ? '' : myRank;
+  $('p-practice').classList.toggle('hidden', !practice);
+}
+function showDone(me, pos, ended) {
+  show('v-done');
+  if (me.finished_at) { $('d-icon').textContent = pos === 1 ? '🥇' : pos === 2 ? '🥈' : pos === 3 ? '🥉' : '🏁';
+    $('d-title').textContent = `Gefinisht! Je bent als ${pos}e binnen.`; }
+  else { $('d-icon').textContent = '⏱'; $('d-title').textContent = `De race is afgelopen. Je eindigt op plaats ${pos}.`; }
+  $('d-text').textContent = `${me.correct} goed en ${me.wrong} fout.` + (ended ? ' Kijk op het bord voor de uitslag.' : ' Kijk op het bord hoe de anderen ervoor staan.');
+}
+$('d-more').onclick = () => { practice = true; show('v-play'); nextQ(); };
+function nextQ() {
+  Q = makeQuestion(G.chapters.split(',').map(Number), lastId); lastId = Q.id;
+  const extra = { '2.btw': 'btw', '2.groei': 'groeifactor' }; $('p-tag').textContent = `H${Q.ch} · ` + (extra[Q.id] || `variant op opdracht ${Q.id.replace(/[ab]$/, '')}`);
+  $('p-q').innerHTML = Q.text; $('p-fb').innerHTML = ''; $('p-in').value = ''; $('p-in').disabled = false; $('p-ok').disabled = false;
+  $('p-ok').textContent = 'Check'; busy = false; $('p-in').focus();
+}
+async function submit() {
+  if (busy) return;
+  if ($('p-ok').dataset.next) { delete $('p-ok').dataset.next; nextQ(); return; }
+  const v = $('p-in').value; if (isNaN(parseAnswer(v))) { $('p-fb').innerHTML = '<div class="fb bad">Vul een getal in.</div>'; return; }
+  busy = true; const ok = checkAnswer(Q, v); $('p-in').disabled = true;
+  if (!practice) { try { const me = await api('rpc/rr_answer', { method: 'POST', body: JSON.stringify({ p_id: S.id, p_correct: ok }) });
+      if (me) { updateHud(me); if (me.finished_at) { pollStudent(); return; } } } catch (e) { if (e.message && e.message.includes('niet gevonden')) { pollStudent(); return; } } }
+  if (ok) { $('p-fb').innerHTML = '<div class="fb good">✔ Goed! Je gaat een stap vooruit.</div>'; setTimeout(nextQ, 900); }
+  else {
+    const unit = Q.unit === '€' ? '€ ' : ''; const suf = Q.unit && Q.unit !== '€' ? ' ' + Q.unit : '';
+    const d = Math.abs(Q.ans % 1) > 1e-9 ? (Math.abs(Q.ans * 10 % 1) > 1e-6 ? 2 : 1) : 0;
+    $('p-fb').innerHTML = `<div class="fb bad">✘ Helaas. Het antwoord is ${unit}${R.nl(Q.ans, Q.unit === '€' && d ? 2 : d)}${suf}.<div class="uit">${Q.uitleg}</div></div>`;
+    $('p-q').parentElement.classList.add('shake'); setTimeout(() => $('p-q').parentElement.classList.remove('shake'), 400);
+    $('p-ok').textContent = 'Volgende vraag →'; $('p-ok').dataset.next = 1; $('p-ok').disabled = false; busy = false; $('p-ok').focus();
+  }
+}
+$('p-ok').onclick = submit;
+$('p-in').onkeydown = e => { if (e.key === 'Enter') submit(); };
+
+/* ================= ROUTER ================= */
+(function init() {
+  const q = new URLSearchParams(location.search);
+  if (q.has('docent')) { const c = q.get('docent'); if (c) openBoard(c.toUpperCase()); else openSetup(); return; }
+  const saved = store.get('rr_student'); const code = (q.get('code') || '').toUpperCase();
+  if (saved && (!code || code === saved.code)) { S = saved; enterGame(); return; }
+  if (code) { $('j-code').value = code; $('j-name').focus(); }
+  show('v-home');
+})();
+</script>
+</body>
+</html>
